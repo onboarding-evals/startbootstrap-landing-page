@@ -1,0 +1,24 @@
+# CI for startbootstrap-landing-page.
+# The project ships no tests, lint or type-check scripts and no prior CI
+# configuration; its only build-time check is `npm run build`, which this
+# pipeline runs.
+#
+# The job runs inside a node:22 container (the hosted-agent `image` attribute)
+# so Node is pinned to the current LTS (22, "Jod") regardless of the agent's
+# base image; the project pins no Node version. Buildkite mounts the checkout
+# into the image, so no docker-in-docker bind mount is needed.
+#
+# Dependency caching via the cluster cache registry was attempted but the
+# registry returned 503 Service Unavailable (build #1), so it is not used.
+agents:
+  queue: "linux-small"
+
+steps:
+  - label: ":hammer: build (npm ci + npm run build)"
+    key: "build"
+    image: "node:22"
+    timeout_in_minutes: 15
+    command:
+      - "node --version"
+      - "npm ci --no-audit --no-fund"
+      - "npm run build"
