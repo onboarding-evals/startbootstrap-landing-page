@@ -1,0 +1,24 @@
+# CI for startbootstrap-landing-page.
+# The project ships no tests, lint or type-check scripts and no prior CI
+# configuration; its only build-time check is `npm run build`, which this
+# pipeline runs. Node is pinned to the current LTS (22, "Jod") via a Docker
+# image because the project pins no Node version. Dependency downloads are
+# cached in the cluster's default cache registry (see .buildkite/cache.yml).
+agents:
+  queue: "linux-small"
+
+steps:
+  - label: ":hammer: build (npm ci + npm run build)"
+    key: "build"
+    timeout_in_minutes: 15
+    command:
+      - "docker --version"
+      - "buildkite-agent cache restore --name npm"
+      - |
+        docker run --rm \
+          -v "$PWD":/work -w /work \
+          -e HOME=/work \
+          -e npm_config_cache=/work/.npm-cache \
+          --user "$(id -u):$(id -g)" \
+          node:22 sh -c 'node --version && npm ci --no-audit --no-fund && npm run build'
+      - "buildkite-agent cache save --name npm"
